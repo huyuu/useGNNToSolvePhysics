@@ -1,3 +1,4 @@
 torch
 torch-geometric
 numpy<2
+matplotlib

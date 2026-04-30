@@ -1,3 +1,5 @@
+import json
+
 import torch
 import torch.optim as optim
 from torch.optim.lr_scheduler import CosineAnnealingLR
@@ -17,7 +19,7 @@ def curriculum_weights(iteration, ramp_iterations=2000):
 
 
 def train():
-    num_iterations = 20000
+    num_iterations = int(2e5)
     lr = 1e-3
     lr_min = 1e-6
     max_grad_norm = 1.0
@@ -33,6 +35,8 @@ def train():
     print(f"Model parameters: {sum(p.numel() for p in model.parameters()):,}")
 
     best_val_mae = float('inf')
+    history = {"iteration": [], "total_loss": [], "pde_loss": [], "bc_loss": [], "lr": [],
+               "val_iteration": [], "val_mae": [], "val_max_err": [], "val_rel_err": []}
 
     for iteration in range(1, num_iterations + 1):
         model.train()
@@ -55,6 +59,11 @@ def train():
 
         if iteration % log_every == 0:
             lr_current = scheduler.get_last_lr()[0]
+            history["iteration"].append(iteration)
+            history["total_loss"].append(total_loss.item())
+            history["pde_loss"].append(loss_pde)
+            history["bc_loss"].append(loss_bc)
+            history["lr"].append(lr_current)
             print(f"[{iteration:>6d}/{num_iterations}] "
                   f"loss={total_loss.item():.6f}  "
                   f"pde={loss_pde:.6f}  bc={loss_bc:.6f}  "
@@ -65,6 +74,10 @@ def train():
             model.eval()
             with torch.no_grad():
                 mae, max_err, rel_err = validate_one_hot_wall(model, nx=20, ny=20)
+            history["val_iteration"].append(iteration)
+            history["val_mae"].append(mae)
+            history["val_max_err"].append(max_err)
+            history["val_rel_err"].append(rel_err)
             print(f"  >>> Validation (one-hot-wall 20x20): "
                   f"MAE={mae:.4f}  MaxErr={max_err:.4f}  RelErr={rel_err:.4f}")
 
@@ -77,7 +90,10 @@ def train():
 
     # Final save
     torch.save(model.state_dict(), checkpoint_path)
+    with open("training_history.json", "w") as f:
+        json.dump(history, f)
     print(f"\nTraining complete. Final checkpoint saved to {checkpoint_path}")
+    print(f"Training history saved to training_history.json")
     print(f"Best validation MAE: {best_val_mae:.4f}")
 
 

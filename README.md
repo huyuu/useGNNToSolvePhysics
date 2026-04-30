@@ -29,7 +29,8 @@ src/
 ├── graph_generation.py  # Random 2D grid generation as PyG Data objects
 ├── physics_loss.py      # PDE residual loss and boundary condition loss
 ├── train.py             # Training loop with curriculum learning
-└── validation.py        # Analytical Fourier series solution and error metrics
+├── validation.py        # Analytical Fourier series solution and error metrics
+└── visualize.py         # Training curves and temperature distribution plots
 ```
 
 ## How It Works
@@ -38,3 +39,31 @@ src/
 - **Loss**: Hybrid physics-informed loss combining discrete Laplacian residual (PDE loss) at interior nodes with boundary condition MSE. Boundary conditions are hard-enforced before computing the PDE residual.
 - **Curriculum**: Over the first 2,000 iterations, PDE weight ramps from 0.1 to 1.0 and BC weight ramps from 50 to 10, prioritizing boundary satisfaction early in training.
 - **Validation**: Compared against the analytical Fourier series solution for the "one hot wall" benchmark (top wall at 100, other walls at 0).
+
+## Visualization
+
+After training, generate all plots:
+
+```bash
+cd src
+python visualize.py
+```
+
+Figures are saved to `src/figures/`. Options:
+
+```bash
+python visualize.py --training-only       # only loss curves (no model needed)
+python visualize.py --temperature-only    # only temperature maps
+python visualize.py --checkpoint my.pth   # use a specific checkpoint
+python visualize.py --save-dir output/    # save to a different directory
+```
+
+Generated plots:
+
+| File | Contents |
+|------|----------|
+| `training_curves.png` | Total loss, PDE vs BC loss, learning rate schedule |
+| `validation_metrics.png` | MAE, max error, and relative error over training |
+| `one_hot_wall_comparison.png` | GNN prediction vs analytical solution vs error map |
+| `temperature_gallery.png` | Temperature fields for 6 different boundary condition scenarios |
+| `centerline_profile.png` | GNN vs analytical temperature along the vertical centerline |

@@ -19,7 +19,12 @@ def analytical_one_hot_wall(x, y, T_top=100.0, lx=1.0, ly=1.0, n_terms=50):
         n = 2 * k + 1  # odd terms only
         coeff = 4.0 * T_top / (n * np.pi)
         sin_term = np.sin(n * np.pi * x / lx)
-        sinh_ratio = np.sinh(n * np.pi * y / lx) / np.sinh(n * np.pi * ly / lx)
+        # Numerically stable sinh ratio to avoid inf/inf for large n.
+        # sinh(a)/sinh(b) = exp(a-b) * (1-exp(-2a)) / (1-exp(-2b))
+        # Since y <= ly, we have a <= b so exp(a-b) <= 1 — no overflow.
+        a = n * np.pi * y / lx
+        b = n * np.pi * ly / lx
+        sinh_ratio = np.exp(a - b) * (1.0 - np.exp(-2.0 * a)) / (1.0 - np.exp(-2.0 * b))
         T += coeff * sin_term * sinh_ratio
     return T
 
