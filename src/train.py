@@ -19,7 +19,7 @@ def curriculum_weights(iteration, ramp_iterations=2000):
 
 
 def train():
-    num_iterations = int(2e5)
+    num_iterations = int(2e4)
     lr = 1e-3
     lr_min = 1e-6
     max_grad_norm = 1.0

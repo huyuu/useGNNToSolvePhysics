@@ -253,7 +253,7 @@ def main():
                         help="Path to model checkpoint")
     parser.add_argument("--history", default="training_history.json",
                         help="Path to training history JSON")
-    parser.add_argument("--save-dir", default="figures",
+    parser.add_argument("--save-dir", default="../figures",
                         help="Directory to save figures")
     args = parser.parse_args()
 

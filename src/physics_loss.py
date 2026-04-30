@@ -42,12 +42,9 @@ def physics_informed_loss(pred_temp, data, weight_pde=1.0, weight_bc=10.0):
     pred_squeeze = pred_temp.squeeze(-1)
     loss_bc = torch.mean((pred_squeeze[boundary_mask] - boundary_temp[boundary_mask]) ** 2)
 
-    # Hard-enforce BCs for PDE residual computation
-    pred_hard = pred_squeeze.clone()
-    pred_hard[boundary_mask] = boundary_temp[boundary_mask]
-
-    # PDE residual with hard-enforced BCs
-    interior_residual = compute_pde_residual_scatter(pred_hard.unsqueeze(-1), data)
+    # PDE residual on the model's own predictions (no hard BC override)
+    # so that interior and boundary values are self-consistent
+    interior_residual = compute_pde_residual_scatter(pred_temp, data)
     loss_pde = torch.mean(interior_residual ** 2)
 
     total_loss = weight_pde * loss_pde + weight_bc * loss_bc
